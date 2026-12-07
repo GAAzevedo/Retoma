@@ -450,7 +450,7 @@ function doneCard(f) {
   const tag = f.recovered ? '<span class="rec-tag">recuperado</span>' : `concluído ${doneWhen(f.doneAt)}`
   const oc = f.outcome
   const chips = f.recovered ? '' : `<div class="oc-row"><button class="oc-btn won ${oc==='won'?'on':''}" onclick="toggleOutcome('${esc(f.id)}','won')">💰 Fechou</button><button class="oc-btn lost ${oc==='lost'?'on':''}" onclick="toggleOutcome('${esc(f.id)}','lost')">Não fechou</button></div>`
-  return `<div class="result-card done-card ${oc ? 'oc-' + oc : ''}"><div class="result-top"><div><div class="result-name">${esc(f.name)}${Money.valueOf(f) ? valChip(f) : ''}</div><div class="result-phone">${esc(f.phone)}</div><div class="result-meta">era ${dateLabel(f.date)} · ${esc(f.note||'—')} · ${tag}${bizTag(f)}</div>${chips}</div><div class="result-acts"><button class="sm-btn wpp" onclick="wpp('${esc(f.phone)}','${esc(f.biz||'')}')">${WPP}</button><button class="restore-btn" onclick="restoreDone('${esc(f.id)}', this)">↩ Restaurar</button><button class="del-btn" title="Excluir de vez" onclick="deleteForever('${esc(f.id)}', this)">🗑</button></div></div></div>`
+  return `<div class="result-card done-card ${oc ? 'oc-' + oc : ''}"><div class="result-top"><div><div class="result-name">${esc(f.name)}${Money.valueOf(f) ? valChip(f) : ''}</div><div class="result-phone">${esc(fmtPhone(f.phone) || f.phone)}</div><div class="result-meta">era ${dateLabel(f.date)} · ${esc(f.note||'—')} · ${tag}${bizTag(f)}</div>${chips}</div><div class="result-acts"><button class="sm-btn wpp" onclick="wpp('${esc(f.phone)}','${esc(f.biz||'')}')">${WPP}</button><button class="restore-btn" onclick="restoreDone('${esc(f.id)}', this)">↩ Restaurar</button><button class="del-btn" title="Excluir de vez" onclick="deleteForever('${esc(f.id)}', this)">🗑</button></div></div></div>`
 }
 async function toggleOutcome(id, o) {
   const it = (await window.api.getDone()).find(x => x.id === id)
@@ -1297,9 +1297,11 @@ function showTourStep() {
   Object.assign(hole.style, { left: r.left - pad + 'px', top: r.top - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' })
   tip.innerHTML = `<div class="tt-n">${tourI + 1} de ${tourSteps.length}</div><b>${title}</b><p>${text}</p>
     <div class="tt-btns"><button class="s-link" onclick="endTour()">Pular</button><button class="btn-acc" onclick="nextTour()">${tourI === tourSteps.length - 1 ? 'Concluir' : 'Próximo'}</button></div>`
-  const below = r.bottom + 160 < window.innerHeight
-  tip.style.top = (below ? r.bottom + 14 : Math.max(10, r.top - tip.offsetHeight - 14)) + 'px'
-  tip.style.left = Math.min(window.innerWidth - 270, Math.max(10, r.left + r.width / 2 - 130)) + 'px'
+  // posição pela medida real do balão (a largura mudou no visual 1.2), sempre dentro da janela
+  const tw = tip.offsetWidth, th = tip.offsetHeight
+  const below = r.bottom + th + 24 < window.innerHeight
+  tip.style.top = Math.max(10, Math.min(window.innerHeight - th - 10, below ? r.bottom + 14 : r.top - th - 14)) + 'px'
+  tip.style.left = Math.max(10, Math.min(window.innerWidth - tw - 10, r.left + r.width / 2 - tw / 2)) + 'px'
   tip.classList.remove('in'); void tip.offsetWidth; tip.classList.add('in')
 }
 function nextTour() { if (++tourI >= tourSteps.length) endTour(); else showTourStep() }
@@ -1756,8 +1758,8 @@ function ownerBarHtml() {
 function prioSegHtml() {
   const opts = ['todos', 'alta', 'media', 'baixa'], i = opts.indexOf(prioFilter)
   const bg = { todos: '#2a2e2c', alta: 'rgba(255,107,107,.2)', media: 'rgba(250,204,21,.18)', baixa: '#2a2e2c' }[prioFilter]
-  return `<div class="seg2 dark" role="tablist" aria-label="Prioridade"><span class="pill" style="left:${3 + i * 80}px;width:76px;background-color:${bg}"></span>${opts.map(p =>
-    `<button class="${p === prioFilter ? 'on' : ''}" role="tab" style="width:76px" onclick="setPrioFilter('${p}')">${p === 'todos' ? 'Todas' : pbars(p) + PRIO_LABEL[p]}</button>`).join('')}</div>`
+  return `<div class="seg2 dark fit" role="tablist" aria-label="Prioridade" style="--bw0:76px;--i:${i};--n:4"><span class="pill" style="background-color:${bg}"></span>${opts.map(p =>
+    `<button class="${p === prioFilter ? 'on' : ''}" role="tab" onclick="setPrioFilter('${p}')">${p === 'todos' ? 'Todas' : pbars(p) + PRIO_LABEL[p]}</button>`).join('')}</div>`
 }
 function setPrioFilter(p) { prioFilter = p; renderPane() }
 function setTab(t) { tabFilter = t; renderPane() }
@@ -1802,8 +1804,8 @@ function todayView() {
     </div>
     ${ownerBarHtml()}
     <div class="filters">
-      <div class="seg2 light" role="tablist" aria-label="Quando"><span class="pill" style="left:${3 + ti * 92}px;width:88px;background-color:#f2f4f3"></span>${tabs.map(([k, l, c]) =>
-        `<button class="${k === tabFilter ? 'on' : ''}" role="tab" style="width:88px" onclick="setTab('${k}')">${l} <span class="n">${c}</span></button>`).join('')}</div>
+      <div class="seg2 light fit" role="tablist" aria-label="Quando" style="--bw0:88px;--i:${ti};--n:${tabs.length}"><span class="pill" style="background-color:#f2f4f3"></span>${tabs.map(([k, l, c]) =>
+        `<button class="${k === tabFilter ? 'on' : ''}" role="tab" onclick="setTab('${k}')">${l} <span class="n">${c}</span></button>`).join('')}</div>
       ${prioSegHtml()}
     </div>
     ${groups || `<div class="empty2"><b>${prioFilter !== 'todos' || tabFilter !== 'all' ? 'Nada com esse filtro.' : 'Tudo em dia.'}</b><span>${prioFilter !== 'todos' || tabFilter !== 'all' ? 'Troque o filtro pra ver os outros.' : 'Use “Novo retoma” pra marcar o próximo cliente.'}</span></div>`}`
@@ -2080,11 +2082,17 @@ function detailHtml(f) {
   const status = w.kind === 'late' ? `Atrasado · ${w.label}` : w.kind === 'today' ? `Retomar hoje · ${f.time || ''}` : `Agendado · ${shortDay(f.date)}`
   const hist = doneAll.filter(x => samePerson(f, x)).sort((a, c) => (c.doneAt || '').localeCompare(a.doneAt || '')).slice(0, 5)
   const ppos = { alta: 0, media: 1, baixa: 2 }[p], pbg = { alta: 'rgba(255,107,107,.2)', media: 'rgba(250,204,21,.18)', baixa: '#2a2e2c' }[p]
-  const halfN = bizFields(f.biz).filter(fd => fd.type !== 'choice').length
-  let halfI = 0
-  const fields = bizFields(f.biz).map(fd => {
+  // grade de 2 colunas: campo de lista ocupa a linha toda e "quebra" a sequência de meios;
+  // o último meio de cada sequência ímpar ocupa a linha toda (senão sobra um buraco cinza ao lado)
+  const bf = bizFields(f.biz), fullIds = new Set()
+  for (let i = 0, run = []; i <= bf.length; i++) {
+    if (i < bf.length && bf[i].type !== 'choice') { run.push(bf[i].id); continue }
+    if (run.length % 2 === 1) fullIds.add(run[run.length - 1])
+    run = []
+  }
+  const fields = bf.map(fd => {
     const v = f.fields ? f.fields[fd.id] : undefined
-    const full = fd.type !== 'choice' && halfN % 2 === 1 && ++halfI === halfN
+    const full = fd.type !== 'choice' && fullIds.has(fd.id)
     if (fd.type === 'choice') return `<div class="full"><label>${esc(fd.label)}</label><div class="cf-opts">${fd.options.map(o => `<button type="button" class="cf-opt ${v === o ? 'on' : ''}" onclick="saveField('${esc(f.id)}','${fd.id}',${JSON.stringify(v === o ? '' : o).replace(/"/g, '&quot;')})">${esc(o)}</button>`).join('')}</div></div>`
     const shown = v === undefined || v === '' ? '' : (fd.type === 'money' ? Money.fmtMoney(v) : typeof v === 'number' ? String(v).replace('.', ',') : v)
     return `<div class="${full ? 'full' : ''}"><label for="d-cf-${fd.id}">${esc(fd.label)}</label><div class="edw"><input id="d-cf-${fd.id}" class="ed ${fd.type !== 'text' ? 'mono' : ''}" value="${esc(shown)}" ${fd.type !== 'text' ? 'inputmode="decimal"' : ''} placeholder="${fd.type === 'money' ? 'R$ 0,00' : '—'}" onchange="saveField('${esc(f.id)}','${fd.id}',this.value)" onkeydown="if(event.key==='Enter')this.blur()">${ICON.pen}</div></div>`
