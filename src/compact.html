@@ -7,7 +7,7 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
   --green: #1db954; --acc-rgb: 29,185,84; --acc-light: #4ade80; --red: #e53935; --yellow: #f59e0b;
-  --surface: rgba(18,18,18,0.94); --border: rgba(255,255,255,0.08);
+  --surface: #121212; --border: rgba(255,255,255,0.08);
   --text: #ffffff; --text2: rgba(255,255,255,0.45); --radius: 16px;
 }
 html, body { width: 100%; height: 100%; background: transparent; overflow: hidden;
@@ -173,14 +173,14 @@ html, body { width: 100%; height: 100%; background: transparent; overflow: hidde
 .s-chip { flex-shrink: 0; font-size: 9.5px; font-weight: 700; padding: 1px 6px; border-radius: 10px; background: rgba(var(--acc-rgb),.14); color: var(--acc-light); border: 1px solid rgba(var(--acc-rgb),.28); }
 .s-item { flex-wrap: wrap; }
 .s-item .s-info { flex: 1 1 0; }
-.s-snz { flex-basis: 100%; display: flex; gap: 5px; max-height: 0; overflow: hidden; opacity: 0;
+.s-snz { flex-basis: 100%; display: flex; gap: 6px; max-height: 0; overflow: hidden; opacity: 0;
   transition: max-height .35s cubic-bezier(0.16,1,0.3,1), opacity .25s, margin-top .35s; }
-.s-item.snz-open .s-snz { max-height: 46px; opacity: 1; margin-top: 7px; }
-.s-snz button small { display: block; font-size: 9px; font-weight: 500; opacity: .75; margin-top: 1px; }
+.s-item.snz-open .s-snz { max-height: 52px; opacity: 1; margin-top: 7px; }
+.s-snz button small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 9px; font-weight: 500; opacity: .75; margin-top: 1px; }
 .s-pick { position: relative; flex: 0 0 34px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); cursor: pointer; font-size: 13px; overflow: hidden; }
 .s-pick:hover { background: rgba(255,255,255,.12); }
 .s-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
-.s-snz button { flex: 1; padding: 6px 4px; border-radius: 8px; border: 1px solid rgba(245,158,11,.3); background: rgba(245,158,11,.1);
+.s-snz button { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(245,158,11,.3); background: rgba(245,158,11,.1);
   color: #fbbf24; font-size: 10.5px; font-weight: 600; font-family: inherit; cursor: pointer; white-space: nowrap; transition: background .2s, transform .15s; }
 .s-snz button:hover { background: rgba(245,158,11,.22); transform: translateY(-1px); }
 .s-item.snz-open .s-btn.snz, .s-btn.snz:hover { background: rgba(245,158,11,.18); color: #fbbf24; border-color: rgba(245,158,11,.4); }
@@ -455,6 +455,13 @@ function toggleSnz(btn) {
   const it = btn.closest('.s-item')
   document.querySelectorAll('.s-item.snz-open').forEach(x => { if (x !== it) x.classList.remove('snz-open') })
   it.classList.toggle('snz-open')
+  if (it.classList.contains('snz-open')) revealItem(it)
+}
+// depois da animação de abrir, rola a lista só o necessário pra linha aparecer inteira (nada cortado embaixo)
+function revealItem(it) {
+  setTimeout(() => { const l = document.getElementById('s-list'), a = l.getBoundingClientRect(), b = it.getBoundingClientRect()
+    if (b.bottom > a.bottom) l.scrollBy({ top: b.bottom - a.bottom + 4, behavior: 'smooth' })
+    else if (b.top < a.top) l.scrollBy({ top: b.top - a.top - 4, behavior: 'smooth' }) }, 380)
 }
 function snoozeItem(id, date, btn) {
   const el = btn.closest('.s-item'); el.classList.add('leaving')
@@ -501,6 +508,7 @@ function showSUndo(prefix, name, action) {
   sUndoAction = action
   const u = document.getElementById('s-undo')
   u.classList.remove('show', 'ask', 'final'); void u.offsetWidth; u.classList.add('show')
+  const open = document.querySelector('.s-item.snz-open'); if (open) revealItem(open)
   clearTimeout(undoTimer)
   undoTimer = setTimeout(() => u.classList.remove('show'), 8000)
 }
