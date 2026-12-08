@@ -160,10 +160,10 @@ html, body { width: 100%; height: 100%; background: transparent; overflow: hidde
 .s-btn.wpp { background: rgba(var(--acc-rgb),.14); border-color: rgba(var(--acc-rgb),.25); color: var(--acc-light); }
 .s-btn.wpp:hover { background: rgba(var(--acc-rgb),.26); }
 .s-empty { text-align: center; color: var(--text2); font-size: 12px; padding: 18px 0; }
-.s-undo { display: flex; align-items: center; gap: 10px; margin-top: 0; max-height: 0; overflow: hidden; opacity: 0;
+.s-undo { flex-shrink: 0; display: flex; align-items: center; gap: 10px; margin-top: 0; max-height: 0; overflow: hidden; opacity: 0;
   padding: 0 4px 0 12px; border-radius: 10px; background: rgba(255,255,255,0.07); font-size: 11.5px; color: var(--text);
   transition: max-height .4s cubic-bezier(0.16,1,0.3,1), opacity .3s, margin-top .4s, padding .4s; }
-.s-undo.show { max-height: 44px; opacity: 1; margin-top: 8px; padding: 6px 6px 6px 12px; }
+.s-undo.show { max-height: 64px; opacity: 1; margin-top: 8px; padding: 6px 6px 6px 12px; }
 .s-undo .u-txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s-undo button { flex-shrink: 0; padding: 5px 10px; border-radius: 8px; border: none; background: var(--green); color: #000;
   font-weight: 700; font-size: 11px; font-family: inherit; cursor: pointer; transition: background .2s, transform .15s; }
@@ -175,7 +175,7 @@ html, body { width: 100%; height: 100%; background: transparent; overflow: hidde
 .s-item .s-info { flex: 1 1 0; }
 .s-snz { flex-basis: 100%; display: flex; gap: 6px; max-height: 0; overflow: hidden; opacity: 0;
   transition: max-height .35s cubic-bezier(0.16,1,0.3,1), opacity .25s, margin-top .35s; }
-.s-item.snz-open .s-snz { max-height: 52px; opacity: 1; margin-top: 7px; }
+.s-item.snz-open .s-snz { max-height: 72px; opacity: 1; margin-top: 7px; }
 .s-snz button small { display: block; overflow: hidden; text-overflow: ellipsis; font-size: 9px; font-weight: 500; opacity: .75; margin-top: 1px; }
 .s-pick { position: relative; flex: 0 0 34px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.06); cursor: pointer; font-size: 13px; overflow: hidden; }
 .s-pick:hover { background: rgba(255,255,255,.12); }
@@ -188,6 +188,9 @@ html, body { width: 100%; height: 100%; background: transparent; overflow: hidde
 .s-undo.ask .s-ask { display: flex; }
 .s-ask button { width: 28px; padding: 5px 0 !important; border: 1px solid rgba(255,255,255,.14) !important; background: rgba(255,255,255,.06) !important; color: var(--text) !important; }
 .s-ask button.won { border-color: rgba(251,191,36,.45) !important; background: rgba(251,191,36,.16) !important; }
+/* 1.3.3: altura fixa nos botões da barra Desfazer — no Windows o emoji (💰) é mais alto e a barra cortava embaixo */
+.s-undo button { height: 28px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; padding-top: 0 !important; padding-bottom: 0 !important; }
+.s-ask button { font-size: 13px; }
 .s-undo.final .s-undo-btn { display: none; }
 .s-cool { flex-shrink: 0; font-size: 9.5px; font-weight: 700; padding: 1px 5px; border-radius: 10px; background: rgba(96,165,250,.14); color: #93c5fd; border: 1px solid rgba(96,165,250,.3); }
 .c-hint { display: none; margin: -4px 0 10px; padding: 6px 9px; border-radius: 8px; background: rgba(96,165,250,.1); border: 1px solid rgba(96,165,250,.25); color: #bfdbfe; font-size: 10.5px; line-height: 1.4; }
