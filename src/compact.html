@@ -218,6 +218,22 @@ mark { background: rgba(var(--acc-rgb),.28); color: #fff; border-radius: 3px; pa
   transition: opacity 0.35s, transform 0.35s cubic-bezier(0.16,1,0.3,1); box-shadow: 0 4px 16px rgba(var(--acc-rgb),0.4); }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 .dragging-win .card { cursor: grabbing; }
+/* 1.3.5: Fechou? na própria linha (altura fixa: emoji do Windows é mais alto) */
+.s-oc { flex-basis: 100%; display: flex; align-items: center; gap: 6px; max-height: 0; overflow: hidden; opacity: 0;
+  transition: max-height .35s cubic-bezier(0.16,1,0.3,1), opacity .25s, margin-top .35s; }
+.s-item.oc-open .s-oc { max-height: 72px; opacity: 1; margin-top: 7px; }
+.s-item.oc-open { border-color: rgba(251,191,36,.35); }
+.s-oc span { flex-shrink: 0; font-size: 10.5px; font-weight: 700; color: var(--text2); }
+.s-oc button { flex: 1 1 auto; min-width: 0; height: 30px; display: inline-flex; align-items: center; justify-content: center; padding: 0 8px; border-radius: 8px; font-size: 11px; font-weight: 700; font-family: inherit; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .2s, transform .15s, box-shadow .25s; }
+.s-oc button.won { border: 1px solid rgba(251,191,36,.45); background: rgba(251,191,36,.14); color: #fbbf24; }
+.s-oc button.won:hover { background: rgba(251,191,36,.26); transform: translateY(-1px); }
+.s-oc button.lost { border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06); color: var(--text); }
+.s-oc button.lost:hover { background: rgba(255,255,255,.13); transform: translateY(-1px); }
+.s-oc button.back { flex: 0 0 30px; padding: 0; border: 1px solid var(--border); background: transparent; color: var(--text2); }
+.s-oc button.back:hover { color: var(--text); background: rgba(255,255,255,.08); }
+.s-oc button.picked { transform: scale(1.06); }
+.s-oc button.won.picked { background: rgba(251,191,36,.32); box-shadow: 0 0 18px rgba(251,191,36,.4); }
+.s-item.oc-open .s-btn.done { background: rgba(251,191,36,.18); color: #fbbf24; border-color: rgba(251,191,36,.4); }
 </style>
 </head>
 <body>
@@ -226,7 +242,7 @@ mark { background: rgba(var(--acc-rgb),.28); color: #fff; border-radius: 3px; pa
   <input class="s-input" id="s-input" type="text" placeholder="Buscar nome, número ou assunto..." autocomplete="off">
   <div class="s-label" id="s-label">Hoje e atrasados</div>
   <div class="s-list" id="s-list"></div>
-  <div class="s-undo" id="s-undo"><span class="u-txt"><span id="s-undo-prefix">✓ Concluído:</span> <b id="s-undo-name"></b></span><span class="s-ask"><button class="won" onclick="sOutcome('won')" title="Fechou a venda">💰</button><button class="lost" onclick="sOutcome('lost')" title="Não fechou">✗</button></span><button class="s-undo-btn" onclick="undoDone()">Desfazer</button></div>
+  <div class="s-undo" id="s-undo"><span class="u-txt"><span id="s-undo-prefix">✓ Concluído:</span> <b id="s-undo-name"></b></span><button class="s-undo-btn" onclick="undoDone()">Desfazer</button></div>
 </div>
 
 <div class="form-panel" id="form-panel">
@@ -446,17 +462,19 @@ function renderSearch() {
         <button class="s-btn wpp" title="Abrir WhatsApp" onclick="window.api.openWhatsapp('${escH(f.phone)}','${escH(f.biz || '')}')">${WPP}</button>
         <button class="s-btn snz" title="Adiar" onclick="toggleSnz(this)"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3"/></svg></button>
         <button class="s-btn" title="Editar (abre o app)" onclick="window.api.edit('${escH(f.id)}')">✏️</button>
-        <button class="s-btn" title="Feito" onclick="markDone('${escH(f.id)}', this)">✓</button>
+        <button class="s-btn done" title="Feito" onclick="markDone('${escH(f.id)}', this)">✓</button>
       </div>
       <div class="s-snz">${Money.snoozeOptions().map(o => { const n = allItems.filter(x => x.date === o.date && x.id !== f.id).length
         return `<button title="${o.sub}${n ? ' · ' + n + ' marcado' + (n > 1 ? 's' : '') : ''}" onclick="snoozeItem('${escH(f.id)}','${o.date}',this)">${o.label}<small>${o.sub.split(', ')[0]}${n ? ' · ' + n : ''}</small></button>` }).join('')}<label class="s-pick" title="Escolher data">📅<input type="date" min="${localToday()}" onclick="try{this.showPicker()}catch(e){}" onchange="if(this.value) snoozeItem('${escH(f.id)}', this.value, this)"></label></div>
+      <div class="s-oc"><span>Fechou?</span><button class="won" onclick="finishDone('${escH(f.id)}','won',this)">💰 Fechou</button><button class="lost" onclick="finishDone('${escH(f.id)}','lost',this)">Não fechou</button><button class="back" title="Voltar sem concluir" onclick="this.closest('.s-item').classList.remove('oc-open')">✕</button></div>
     </div>`
   }).join('')
 }
 
 function toggleSnz(btn) {
   const it = btn.closest('.s-item')
-  document.querySelectorAll('.s-item.snz-open').forEach(x => { if (x !== it) x.classList.remove('snz-open') })
+  document.querySelectorAll('.s-item.snz-open, .s-item.oc-open').forEach(x => { if (x !== it) x.classList.remove('snz-open', 'oc-open') })
+  it.classList.remove('oc-open')
   it.classList.toggle('snz-open')
   if (it.classList.contains('snz-open')) revealItem(it)
 }
@@ -478,33 +496,29 @@ function snoozeItem(id, date, btn) {
 }
 
 let undoTimer = null, undoId = null
+// 1.3.5: o ✓ abre "Fechou? 💰 Fechou / Não fechou" na própria linha; só conclui depois da resposta
 function markDone(id, btn) {
+  const it = btn.closest('.s-item')
+  if (!feat('score')) return finishDone(id, null, btn)
+  document.querySelectorAll('.s-item.snz-open, .s-item.oc-open').forEach(x => { if (x !== it) x.classList.remove('snz-open', 'oc-open') })
+  it.classList.remove('snz-open')
+  it.classList.toggle('oc-open')
+  if (it.classList.contains('oc-open')) revealItem(it)
+}
+function finishDone(id, outcome, btn) {
   const el = btn.closest('.s-item')
-  el.classList.add('leaving')
+  if (outcome) btn.classList.add('picked')
   const item = allItems.find(f => f.id === id)
-  window.api.done(id)
+  window.api.done(id, outcome)
   allItems = allItems.filter(f => f.id !== id)
-  setTimeout(renderSearch, 280)
+  setTimeout(() => el.classList.add('leaving'), outcome ? 180 : 0)
+  setTimeout(renderSearch, outcome ? 460 : 280)
   if (item) {
-    showSUndo('✓ Concluído:', item.name, async () => { await window.api.restore(id) })
-    sAskId = id
-    if (feat('score')) document.getElementById('s-undo').classList.add('ask')
+    const v = outcome === 'won' ? Money.valueOf(item) : 0
+    showSUndo(outcome === 'won' ? '💰 Fechou!' : outcome === 'lost' ? 'Não fechou:' : '✓ Concluído:', item.name + (v ? ' · ' + Money.fmtMoney(v) : ''), async () => { await window.api.restore(id) })
   }
 }
 let sUndoAction = null
-let sAskId = null
-async function sOutcome(o) {
-  const u = document.getElementById('s-undo')
-  u.classList.remove('ask')
-  if (!sAskId) return
-  await window.api.setOutcome(sAskId, o)
-  document.getElementById('s-undo-prefix').textContent = o === 'won' ? '💰 Fechou!' : 'Anotado:'
-  document.getElementById('s-undo-name').textContent = o === 'won' ? 'foi pro placar' : 'não fechou'
-  sUndoAction = null; sAskId = null
-  u.classList.add('final')
-  clearTimeout(undoTimer)
-  undoTimer = setTimeout(() => { u.classList.remove('show'); setTimeout(() => u.classList.remove('final'), 500) }, 2400)
-}
 function showSUndo(prefix, name, action) {
   document.getElementById('s-undo-prefix').textContent = prefix
   document.getElementById('s-undo-name').textContent = name

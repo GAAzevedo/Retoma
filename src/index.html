@@ -1034,6 +1034,35 @@ textarea.ed{resize:none;line-height:1.45;padding-right:8px}
 }
 /* título da barra com largura fixa: a busca não pula de lugar ao trocar de tela */
 .tb-title{flex:0 1 108px}
+/* 1.3.5: concluir exige Fechou / Não fechou */
+.oc-dlg{max-width:400px}
+.oc-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.oc-c{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;padding:16px 10px 13px;border-radius:14px;font-family:inherit;cursor:pointer;color:var(--text);transition:transform .18s cubic-bezier(0.16,1,0.3,1),background .2s,border-color .2s,box-shadow .25s}
+.oc-c b{font-size:14px;font-weight:700}
+.oc-c small{max-width:100%;font-size:10.5px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oc-ic{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:19px;line-height:1;margin-bottom:2px;transition:transform .3s cubic-bezier(0.34,1.56,0.64,1)}
+.oc-c kbd,.oc-cancel kbd{font-family:inherit;font-size:9.5px;font-weight:700;padding:1px 5px;border-radius:5px;border:1px solid rgba(255,255,255,.14);color:var(--text2);margin-top:3px}
+.oc-c.won{border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.09)}
+.oc-c.won .oc-ic{background:rgba(251,191,36,.18)}
+.oc-c.won:hover,.oc-c.won:focus-visible{background:rgba(251,191,36,.17);border-color:rgba(251,191,36,.7);box-shadow:0 0 0 3px rgba(251,191,36,.12);outline:none}
+.oc-c.lost{border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04)}
+.oc-c.lost .oc-ic{background:rgba(255,255,255,.08);color:var(--text2);font-weight:700}
+.oc-c.lost:hover,.oc-c.lost:focus-visible{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.3);box-shadow:0 0 0 3px rgba(255,255,255,.06);outline:none}
+.oc-c:hover{transform:translateY(-2px)}
+.oc-c:hover .oc-ic{transform:scale(1.12)}
+.oc-c.picked{transform:scale(1.05)}
+.oc-c.won.picked{background:rgba(251,191,36,.28);border-color:#fbbf24;box-shadow:0 0 0 6px rgba(251,191,36,.16),0 0 34px rgba(251,191,36,.35)}
+.oc-c.lost.picked{background:rgba(255,255,255,.14)}
+.oc-c.picked .oc-ic{animation:ocPop .45s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes ocPop{0%{transform:scale(1)}45%{transform:scale(1.35)}100%{transform:scale(1.1)}}
+.oc-cancel{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:12px;padding:8px;border:0;border-radius:9px;background:transparent;color:var(--text2);font-size:11.5px;font-family:inherit;cursor:pointer;transition:background .2s,color .2s}
+.oc-cancel:hover{background:rgba(255,255,255,.05);color:var(--text)}
+.oc-cancel kbd{margin-top:0}
+.oc-dlg.shake{animation:ocShake .4s}
+@keyframes ocShake{20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.undo-toast.won{border-color:rgba(251,191,36,.45);box-shadow:0 10px 30px rgba(0,0,0,.6),0 0 22px rgba(251,191,36,.18)}
+.undo-toast.won #undo-prefix{color:#fbbf24;font-weight:700}
+@media (max-width:360px){.oc-pick{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1103,7 +1132,7 @@ textarea.ed{resize:none;line-height:1.45;padding-right:8px}
 <div class="gate" id="gate"><div class="gate-box" id="gate-box"></div></div>
 <div class="tour" id="tour"><div class="tour-hole" id="tour-hole"></div><div class="tour-tip" id="tour-tip"></div></div>
 <div class="snooze-pop" id="snooze-pop"><div class="snz-title" id="snooze-title"></div><div id="snooze-opts"></div></div>
-<div class="undo-toast" id="undo-toast"><div class="u-line"><span class="u-txt"><span id="undo-prefix">Concluído:</span> <b id="undo-name"></b></span><button class="undo-btn" onclick="undoLast()">Desfazer</button></div><div class="u-ask"><span>Fechou negócio?</span><button class="ask-won" onclick="setOutcomeFromToast('won')">Fechou</button><button class="ask-lost" onclick="setOutcomeFromToast('lost')">Não</button></div></div>
+<div class="undo-toast" id="undo-toast"><div class="u-line"><span class="u-txt"><span id="undo-prefix">Concluído:</span> <b id="undo-name"></b></span><button class="undo-btn" onclick="undoLast()">Desfazer</button></div></div>
 <div class="overlay" id="overlay">
   <div class="modal">
     <h2 id="modal-title">Novo retoma</h2>

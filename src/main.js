@@ -482,13 +482,15 @@ function afterChange() {
   if (mainWin) mainWin.webContents.send('reload-data')
 }
 
-function completeItem(id) {
+// outcome ('won' | 'lost') vem junto: o resultado da venda faz parte de concluir
+function completeItem(id, outcome) {
   const all = store.get('followups', [])
   const item = all.find(f => f.id === id)
   if (!item) return false
   store.set('followups', all.filter(f => f.id !== id))
   const t = new Date().toISOString()
-  store.set('done', [{ ...item, doneAt: t, updatedAt: t }, ...getDone().filter(f => f.id !== id)])
+  const oc = outcome === 'won' || outcome === 'lost' ? { outcome } : {}
+  store.set('done', [{ ...item, ...oc, doneAt: t, updatedAt: t }, ...getDone().filter(f => f.id !== id)])
   afterChange()
   return true
 }
@@ -512,7 +514,7 @@ function seedDoneFromLegacy() {
   store.set('done', store.legacyMissing(activeIds))
 }
 
-ipcMain.handle('complete', (_, id) => completeItem(id))
+ipcMain.handle('complete', (_, id, outcome) => completeItem(id, outcome))
 ipcMain.handle('set-outcome', (_, { id, outcome }) => {
   if (![null, 'won', 'lost'].includes(outcome ?? null)) return false
   const done = getDone()
@@ -681,7 +683,7 @@ ipcMain.on('pill-menu', () => {
 
 // Busca no flutuante
 ipcMain.handle('compact-get-all', () => store.get('followups', []))
-ipcMain.on('compact-done', (_, id) => completeItem(id))
+ipcMain.on('compact-done', (_, id, outcome) => completeItem(id, outcome))
 ipcMain.on('expand-edit', (_, id) => {
   showMain()
   if (mainWin) mainWin.webContents.send('edit-item', id)

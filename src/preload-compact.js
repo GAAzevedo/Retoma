@@ -5,7 +5,7 @@ contextBridge.exposeInMainWorld('api', {
   expandOverdue: ()   => ipcRenderer.send('expand-overdue'),
   toPill:     ()      => ipcRenderer.send('to-pill'),
   getAll:     ()      => ipcRenderer.invoke('compact-get-all'),
-  done:       (id)    => ipcRenderer.send('compact-done', id),
+  done:       (id, o) => ipcRenderer.send('compact-done', id, o),
   restore:    (id)    => ipcRenderer.invoke('restore', id),
   snooze:     (id, date, undo) => ipcRenderer.send('snooze', { id, date, undo: !!undo }),
   setOutcome: (id, o) => ipcRenderer.invoke('set-outcome', { id, outcome: o }),

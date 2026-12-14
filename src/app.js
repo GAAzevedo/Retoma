@@ -351,11 +351,11 @@ async function saveFollowup() {
   openDetailDrawer()
 }
 
-async function done(id) {
+async function done(id, outcome) {
   const item = allData.find(f => f.id === id)
-  await window.api.complete(id)
+  await window.api.complete(id, outcome || null)
   allData = await window.api.getData(); await refreshDone(); bumpN++; render()
-  if (item) showUndo(item)
+  if (item) showUndo(item, outcome)
 }
 
 // ─── DESFAZER ───────────────────────────────────────────────────────────
@@ -366,31 +366,53 @@ function showToast(prefix, name, action) {
   document.getElementById('undo-prefix').textContent = prefix
   document.getElementById('undo-name').textContent = name
   undoAction = action
-  t.classList.remove('show', 'ask', 'final'); void t.offsetWidth; t.classList.add('show')
+  t.classList.remove('show', 'won', 'lost'); void t.offsetWidth; t.classList.add('show')
   clearTimeout(undoTimer)
   undoTimer = setTimeout(() => t.classList.remove('show'), 8000)
 }
-function showUndo(item) {
-  showToast('✓ Concluído:', item.name, async () => { await window.api.restore(item.id) })
-  const t = document.getElementById('undo-toast')
-  if (feat('score')) t.classList.add('ask'); t.dataset.id = item.id
-  clearTimeout(undoTimer)
-  undoTimer = setTimeout(() => t.classList.remove('show', 'ask'), 12000)   // um pouco mais de tempo pra responder
+// o resultado já veio escolhido na janela "Como terminou?": o aviso só confirma e deixa desfazer
+function showUndo(item, outcome) {
+  const v = outcome === 'won' && feat('money') ? Money.valueOf(item) : 0
+  const prefix = outcome === 'won' ? '💰 Fechou!' : outcome === 'lost' ? 'Não fechou:' : '✓ Concluído:'
+  showToast(prefix, item.name + (v ? ' · ' + Money.fmtMoney(v) + ' no placar' : ''), async () => { await window.api.restore(item.id) })
+  if (outcome) document.getElementById('undo-toast').classList.add(outcome)
 }
-async function setOutcomeFromToast(outcome) {
-  const t = document.getElementById('undo-toast')
-  const id = t.dataset.id
-  t.classList.remove('ask')
-  await window.api.setOutcome(id, outcome)
-  const it = (await window.api.getDone()).find(x => x.id === id)
-  const v = it && feat('money') ? Money.valueOf(it) : 0
-  document.getElementById('undo-prefix').textContent = outcome === 'won' ? '💰 Fechou!' : 'Anotado:'
-  document.getElementById('undo-name').textContent = outcome === 'won' ? (v ? Money.fmtMoney(v) + ' no placar' : 'no placar do mês') : 'não fechou'
-  undoAction = null
-  t.classList.add('final')
-  clearTimeout(undoTimer)
-  undoTimer = setTimeout(() => { t.classList.remove('show'); setTimeout(() => t.classList.remove('final'), 500) }, 2600)
-  renderScore()
+// 1.3.5: concluir exige dizer se fechou. Sem resposta, o retoma continua aberto (não tem como pular).
+function askOutcome(f) {
+  return new Promise(res => {
+    const v = feat('money') ? Money.valueOf(f) : 0
+    const ov = document.createElement('div'); ov.className = 'dlg-ov oc-ov'
+    ov.innerHTML = `<div class="dlg oc-dlg" role="dialog" aria-modal="true" aria-labelledby="oc-t">
+      <div class="dlg-t" id="oc-t">Como terminou com ${esc(firstWord(f.name) || f.name || 'o cliente')}?</div>
+      <p class="dlg-p">Pra concluir o retoma, marque se a venda fechou.</p>
+      <div class="oc-pick">
+        <button class="oc-c won" data-o="won"><span class="oc-ic">💰</span><b>Fechou</b><small>${v ? esc(Money.fmtMoney(v)) + ' no placar' : 'Vai pro placar do mês'}</small><kbd>F</kbd></button>
+        <button class="oc-c lost" data-o="lost"><span class="oc-ic">✕</span><b>Não fechou</b><small>Encerrar sem venda</small><kbd>N</kbd></button>
+      </div>
+      <button class="oc-cancel" data-o="">Voltar sem concluir <kbd>Esc</kbd></button>
+    </div>`
+    document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add('open'))
+    const box = ov.querySelector('.oc-dlg')
+    const close = (o, btn) => {
+      document.removeEventListener('keydown', key, true)
+      if (btn && o) btn.classList.add('picked')
+      setTimeout(() => { ov.classList.remove('open'); setTimeout(() => ov.remove(), 250); res(o || null) }, o ? 260 : 0)
+    }
+    const key = e => {
+      e.stopPropagation()
+      const k = e.key.toLowerCase()
+      if (k === 'escape') { e.preventDefault(); close(null) }
+      else if (k === 'f') { e.preventDefault(); close('won', ov.querySelector('.oc-c.won')) }
+      else if (k === 'n') { e.preventDefault(); close('lost', ov.querySelector('.oc-c.lost')) }
+    }
+    document.addEventListener('keydown', key, true)
+    ov.addEventListener('click', e => {
+      const b = e.target.closest('button[data-o]')
+      if (b) return close(b.dataset.o, b)
+      if (e.target === ov) { box.classList.remove('shake'); void box.offsetWidth; box.classList.add('shake') }   // clicar fora não pula: só balança
+    })
+    setTimeout(() => { const w = ov.querySelector('.oc-c.won'); if (w) w.focus() }, 60)
+  })
 }
 async function undoLast() {
   const t = document.getElementById('undo-toast')
@@ -592,7 +614,7 @@ function updateHint() {
 let setOpenBiz = null, setShowArchived = false
 const FEATURE_INFO = [
   ['money',     'Dinheiro em jogo',   'Lê o valor das anotações ("7,1 K", "R$ 2.500") e soma'],
-  ['score',     'Placar "Fechou?"',   'Pergunta se fechou ao concluir e mostra o placar do mês'],
+  ['score',     'Placar "Fechou?"',   'Ao concluir, exige marcar se fechou e mostra o placar do mês'],
   ['templates', 'Mensagens prontas',  'Botão 💬 nos cards com textos prontos pro WhatsApp'],
   ['week',      'Faixa da semana',    'Próximos 5 dias úteis no topo do app'],
   ['cooling',   'Esfriando',          'Selo 🧊 quando um retoma foi adiado 3 vezes'],
@@ -2165,17 +2187,21 @@ let doneBusy = false
 async function doneFx(id) {
   if (doneBusy) return
   doneBusy = true
+  const t = todayStr(), f = allData.find(x => x.id === id)
+  if (!f) { doneBusy = false; return }
+  // primeiro a resposta (Fechou / Não fechou); cancelou = nada muda
+  const outcome = feat('score') ? await askOutcome(f) : null
+  if (feat('score') && !outcome) { doneBusy = false; return }
   const row = document.querySelector(`.row[data-id="${CSS.escape(id)}"]`)
   const chk = row && row.querySelector('.chk')
-  const t = todayStr(), f = allData.find(x => x.id === id)
-  const lastOfDay = f && f.date <= t && vis().filter(x => x.date <= t && x.id !== id).length === 0
+  const lastOfDay = f.date <= t && vis().filter(x => x.date <= t && x.id !== id).length === 0
   if (chk) { chk.classList.add('pop'); row.classList.add('popping') }
   const btn = document.getElementById('d-done'); if (btn && selId === id) btn.style.transform = 'scale(.97)'
   await new Promise(r => setTimeout(r, row ? 420 : 0))
   if (row) { row.classList.add('leaving'); await new Promise(r => setTimeout(r, 380)) }
   if (selId === id) { selId = null; swapN++ }
   doneBusy = false
-  await done(id)
+  await done(id, outcome)
   if (lastOfDay) { const rb = document.getElementById('ringbox'); if (rb) { rb.classList.add('cele'); setTimeout(() => rb.classList.remove('cele'), 2200) } }
 }
 

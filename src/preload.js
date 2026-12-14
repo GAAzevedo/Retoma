@@ -11,7 +11,7 @@ contextBridge.exposeInMainWorld('api', {
   onShowOverdue:(cb)     => ipcRenderer.on('show-overdue', () => cb()),
   onEditItem:   (cb)     => ipcRenderer.on('edit-item', (_, id) => cb(id)),
   onShowDone:   (cb)     => ipcRenderer.on('show-done', () => cb()),
-  complete:     (id)     => ipcRenderer.invoke('complete', id),
+  complete:     (id, o)  => ipcRenderer.invoke('complete', id, o),
   restore:      (id)     => ipcRenderer.invoke('restore', id),
   getDone:      ()       => ipcRenderer.invoke('get-done'),
   setOutcome:   (id, o)  => ipcRenderer.invoke('set-outcome', { id, outcome: o }),

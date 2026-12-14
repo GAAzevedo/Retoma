@@ -417,10 +417,10 @@ async function doSnooze(id, date) {
 }
 function openDone(id) {
   const x = items.find(i => i.id === id)
-  sheet(`<div class="sh-t">${esc(x.name)}</div><p class="sh-p">Fechou negócio?</p>
+  sheet(`<div class="sh-t">${esc(x.name)}</div><p class="sh-p">Pra concluir, marque se a venda fechou.</p>
     <button class="btn" onclick="doDone('${esc(id)}','won')">💰 Fechou</button>
     <button class="btn ghost" onclick="doDone('${esc(id)}','lost')">Não fechou</button>
-    <button class="btn ghost" onclick="doDone('${esc(id)}',null)">Só concluir</button>`)
+    <button class="btn ghost" onclick="closeSheet()">Voltar sem concluir</button>`)
 }
 async function doDone(id, outcome) {
   const x = items.find(i => i.id === id); if (!x) return
@@ -428,7 +428,7 @@ async function doDone(id, outcome) {
   const b = await save(x, { status: 'done', done_at: nowIso(), outcome })
   if (!b) return
   items = items.filter(i => i.id !== id); render()
-  toast(`✓ ${esc(x.name)} concluído`, async () => { items.push(x); await save(x, { status: 'active', done_at: null, outcome: null }) })
+  toast(outcome === 'won' ? `💰 ${esc(x.name)}: fechou!` : `${esc(x.name)}: não fechou`, async () => { items.push(x); await save(x, { status: 'active', done_at: null, outcome: null }) })
 }
 
 // ─── Novo retoma ───
