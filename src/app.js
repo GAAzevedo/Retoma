@@ -967,7 +967,7 @@ async function authForgot(btn) {
   if (document.getElementById('au-email')) authEmail = val('au-email').trim()
   const r = await authCall(btn, () => window.api.auth('reset-request', { email: authEmail }))
   if (!r.ok) { renderAuth(esc(r.error)); return }
-  authMode = 'reset'; renderAuth('Se existir uma conta com esse e-mail, o código chega em instantes.', false)
+  authMode = 'reset'; renderAuth('Não chegou? Confira o spam ou volte e peça de novo.', false)
 }
 async function authReset(btn) {
   afterAuth(await authCall(btn, () => window.api.auth('reset-confirm', { email: authEmail, code: val('au-code'), password: val('au-pass') })))
@@ -1455,7 +1455,7 @@ function renderGate(msg = '', ok = false) {
     forgot: `${back('login')}<div class="auth-t">Esqueci a senha</div><p class="dlg-p">Vamos mandar um código de 6 números pro seu e-mail.</p>
       <label class="s-lbl">E-mail</label><input class="s-inp" id="g-email" type="email" value="${em}">
       ${note}<button class="btn-acc full" id="g-go" onclick="gateForgot(this)">Mandar código</button>`,
-    reset: `${back('login')}<div class="auth-t">Nova senha</div><p class="dlg-p">Código enviado pra <b>${em}</b>.</p>
+    reset: `${back('login')}<div class="auth-t">Nova senha</div><p class="dlg-p">Mandamos um código de 6 números pra <b>${em}</b>. Pode levar até 1 minuto.</p>
       <label class="s-lbl">Código</label><input class="s-inp code" id="g-code" inputmode="numeric" maxlength="6">
       <label class="s-lbl">Nova senha</label><input class="s-inp" id="g-pass" type="password" autocomplete="new-password">
       ${note}<button class="btn-acc full" id="g-go" onclick="gateReset(this)">Salvar e entrar</button>`,
@@ -1525,7 +1525,7 @@ async function gateForgot(btn) {
   gateEmail = gval('g-email').trim() || gateEmail
   const r = await gcall(btn, () => window.api.auth('reset-request', { email: gateEmail }))
   if (!r.ok) { renderGate(esc(r.error)); return }
-  gv('reset', 'Se existir uma conta com esse e-mail, o código chega em instantes.', true)
+  gv('reset', 'Não chegou? Confira o spam ou volte e peça de novo.', true)
 }
 async function gateReset(btn) { gateDone(await gcall(btn, () => window.api.auth('reset-confirm', { email: gateEmail, code: gval('g-code'), password: gval('g-pass') }))) }
 async function gateMfa(btn) { gateDone(await gcall(btn, () => window.api.auth('mfa-login', { factorId: gateFactor, code: gval('g-code') }))) }
